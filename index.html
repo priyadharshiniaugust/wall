@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Digital Wall — Own Your Spot Forever</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding: 20px; text-align: center; }
+    header { max-width: 900px; margin: 0 auto 24px; }
+    h1 { font-size: 2rem; margin-bottom: 8px; color: #38bdf8; }
+    p.subtitle { color: #94a3b8; margin-bottom: 16px; font-size: 1rem; }
+    .stats { display: inline-flex; gap: 20px; background: #1e293b; padding: 10px 20px; border-radius: 999px; margin-bottom: 16px; font-size: 0.95rem; }
+    .stats span strong { color: #4ade80; }
+    .cta-btn { background: #22c55e; color: #052e16; border: none; padding: 12px 28px; font-size: 1rem; font-weight: 700; border-radius: 8px; cursor: pointer; transition: transform 0.15s; }
+    .cta-btn:hover { transform: scale(1.04); background: #4ade80; }
+
+    /* Grid Styling */
+    .grid-wrapper { max-width: 900px; margin: 0 auto; background: #1e293b; padding: 12px; border-radius: 12px; border: 1px solid #334155; overflow-x: auto; }
+    .grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; min-width: 600px; }
+    .tile { aspect-ratio: 1 / 1; background: #0f172a; border: 1px solid #334155; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #475569; cursor: pointer; overflow: hidden; text-decoration: none; transition: border-color 0.2s, transform 0.15s; }
+    .tile:hover { border-color: #38bdf8; transform: scale(1.15); z-index: 2; }
+    .tile.sold { border-color: #22c55e; background: #1e293b; }
+    .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Popup Modal */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-bg.active { display: flex; }
+    .modal { background: #1e293b; max-width: 420px; width: 100%; padding: 24px; border-radius: 14px; border: 1px solid #334155; text-align: center; position: relative; }
+    .close-btn { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; }
+    .qr-box { background: #ffffff; padding: 12px; border-radius: 10px; width: 190px; height: 190px; margin: 14px auto; display: flex; align-items: center; justify-content: center; color: #0f172a; font-weight: 600; font-size: 0.85rem; }
+    .qr-box img { max-width: 100%; max-height: 100%; }
+    .steps { text-align: left; font-size: 0.9rem; color: #cbd5e1; margin: 14px 0 20px; line-height: 1.6; padding-left: 18px; }
+    .form-link { display: inline-block; width: 100%; background: #38bdf8; color: #0f172a; text-decoration: none; font-weight: 700; padding: 12px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <!-- CHANGE YOUR TITLE & SUBTITLE HERE -->
+    <h1>The Digital Wall</h1>
+    <p class="subtitle">Claim a permanent spot on the internet for just <strong>₹99</strong>. Your logo & link stay here forever.</p>
+
+    <div class="stats">
+      <span>Price: <strong>₹99 / Spot</strong></span>
+      <span>Sold: <strong id="sold-count">0</strong> / 400</span>
+    </div>
+    <br />
+    <button class="cta-btn" onclick="openModal()">+ Buy a Spot (₹99)</button>
+  </header>
+
+  <div class="grid-wrapper">
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- Payment & Submission Popup -->
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <h2>Claim Your Spot — ₹99</h2>
+      <p style="color:#94a3b8; font-size:0.9rem; margin-top:4px;">Selected Spot: <strong id="selected-spot" style="color:#38bdf8;">Any Open Spot</strong></p>
+
+      <!-- REPLACE 'your-qr.jpg' WITH YOUR UPI QR IMAGE FILE NAME -->
+      <div class="qr-box">
+        <img src="your-qr.jpg" alt="Put your UPI QR code image (your-qr.jpg) in the same folder" />
+      </div>
+
+      <ol class="steps">
+        <li>Scan the QR code above and pay <strong>₹99</strong> via any UPI app.</li>
+        <li>Take a screenshot of the payment.</li>
+        <li>Click the button below to upload your logo, link & screenshot.</li>
+      </ol>
+
+      <!-- REPLACE THE '#' BELOW WITH YOUR GOOGLE FORM LINK -->
+      <a class="form-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeW3gY4Qmb-avNi9JntPmQlHbhSw8vu_SV0i2_L7YCtdqNq9A/viewform?usp=header_blank"target="_blank"">Submit Logo & Payment Proof &rarr;</a>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_SPOTS = 400;
+
+    // =========================================================
+    // ADD YOUR BUYERS HERE!
+    // Format: spotNumber: { title: "Name", img: "logo-url", url: "https://..." }
+    // =========================================================
+    const soldSpots = {
+      1: {
+        title: "Founder Spot",
+        img: "https://placeholder.com",
+        url: "https://instagram.com"
+      },
+      22: {
+        title: "Sample Brand",
+        img: "https://placeholder.com",
+        url: "https://google.com"
+      }
+    };
+
+    const grid = document.getElementById("grid");
+    document.getElementById("sold-count").textContent = Object.keys(soldSpots).length;
+
+    for (let i = 1; i <= TOTAL_SPOTS; i++) {
+      const data = soldSpots[i];
+      if (data) {
+        const a = document.createElement("a");
+        a.className = "tile sold";
+        a.href = data.url;
+        a.target = "_blank";
+        a.title = `${data.title} (Spot #${i})`;
+        a.innerHTML = `<img src="${data.img}" alt="${data.title}" />`;
+        grid.appendChild(a);
+      } else {
+        const div = document.createElement("div");
+        div.className = "tile";
+        div.textContent = i;
+        div.title = `Spot #${i} Available — Click to Buy (₹99)`;
+        div.onclick = () => openModal(i);
+        grid.appendChild(div);
+      }
+    }
+
+    function openModal(spotNum) {
+      document.getElementById("selected-spot").textContent = spotNum ? `Spot #${spotNum}` : "Any Open Spot";
+      document.getElementById("modal").classList.add("active");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("active");
+    }
+  </script>
+</body>
+</html>
